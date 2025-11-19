@@ -4,23 +4,31 @@ import (
 	"fmt"
 	"go/advanced01/configs"
 	"go/advanced01/internal/auth"
+	"go/advanced01/internal/link"
 	"go/advanced01/pkg/db"
 	"net/http"
 )
 
 func main() {
 	conf := configs.LoadConfig()
-	_ = db.NewDb(conf)
+	db := db.NewDb(conf)
 	router := http.NewServeMux()
+	//REPOSITORIES
+	linkRepo := link.NewLinkRepository(db)
+
+	// HANDLER
 	auth.NewAuthHandler(router, auth.AuthHandlerDeps{
 		Config: conf,
 	})
+	link.NewLinkHandler(router, link.LinkHandlerDeps{
+		LinkRepository: linkRepo,
+	})
 
 	server := http.Server{
-		Addr:    ":8082",
+		Addr:    ":8083",
 		Handler: router,
 	}
-	fmt.Println("леригоу ищу по порту 8082")
+	fmt.Println("леригоу ищу по порту 8083")
 	err := server.ListenAndServe()
 	if err != nil {
 		fmt.Println(err)
