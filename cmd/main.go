@@ -5,6 +5,7 @@ import (
 	"go/advanced01/configs"
 	"go/advanced01/internal/auth"
 	"go/advanced01/internal/link"
+	"go/advanced01/middleware"
 	"go/advanced01/pkg/db"
 	"net/http"
 )
@@ -24,9 +25,15 @@ func main() {
 		LinkRepository: linkRepo,
 	})
 
+	// MIDDLEWARES
+	stack := middleware.Chain(
+		middleware.GetBearer,
+		middleware.CORS,
+		middleware.Logging,
+	)
 	server := http.Server{
 		Addr:    ":8083",
-		Handler: router,
+		Handler: stack(router),
 	}
 	fmt.Println("леригоу ищу по порту 8083")
 	err := server.ListenAndServe()

@@ -48,6 +48,7 @@ func (handler LinkHandler) Create() http.HandlerFunc {
 		}
 		res.Json(createdLink, w, 201)
 	}
+
 }
 
 func (handler LinkHandler) Update() http.HandlerFunc {
