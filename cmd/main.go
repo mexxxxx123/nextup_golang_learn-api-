@@ -27,7 +27,6 @@ func main() {
 
 	// MIDDLEWARES
 	stack := middleware.Chain(
-		middleware.GetBearer,
 		middleware.CORS,
 		middleware.Logging,
 	)
