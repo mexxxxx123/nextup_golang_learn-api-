@@ -3,6 +3,7 @@ package auth
 import (
 	"fmt"
 	"go/advanced01/configs"
+	"go/advanced01/pkg/jwt"
 	"go/advanced01/pkg/req"
 	"go/advanced01/pkg/res"
 
@@ -31,13 +32,31 @@ func (handler AuthHandler) Login() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		body, err := req.HandleBody[LoginRequest](&w, r)
 		if err != nil {
+			fmt.Println(err)
+		}
+		email, err := handler.AuthService.Login(body.Email, body.Password)
+		if err != nil {
+			fmt.Println(err)
+			http.Error(w, err.Error(), http.StatusUnauthorized)
 			return
 		}
-		fmt.Println(body)
-		data := LoginResponse{
-			Token: "123",
+		secret := handler.Config.Auth.Secret
+		j := jwt.NewJWT(secret)
+		token, err := j.Create(body.Email)
+		if err != nil {
+			fmt.Println(err)
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
 		}
-		res.Json(data, w, 200)
+		res.Json(LoginResponse{
+			Token: token,
+		}, w, http.StatusOK)
+
+		if err == nil {
+			fmt.Println("Login succeful!")
+		}
+		fmt.Println(email, err)
+
 	}
 }
 func (handler AuthHandler) Register() http.HandlerFunc {
@@ -46,6 +65,27 @@ func (handler AuthHandler) Register() http.HandlerFunc {
 		if err != nil {
 			return
 		}
-		handler.AuthService.Register(body.Email, body.Password, body.Name)
+		email, err := handler.AuthService.Register(body.Email, body.Password, body.Name)
+		if err != nil {
+			fmt.Println(err)
+			http.Error(w, err.Error(), http.StatusUnauthorized)
+			return
+		}
+		secret := handler.Config.Auth.Secret
+		j := jwt.NewJWT(secret)
+		token, err := j.Create(body.Email)
+		if err != nil {
+			fmt.Println(err)
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		res.Json(RegisterResponse{
+			Token: token,
+		}, w, http.StatusOK)
+
+		if err == nil {
+			fmt.Println("Login succeful!")
+		}
+		fmt.Println(email, err)
 	}
 }

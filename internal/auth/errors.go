@@ -1,5 +1,7 @@
 package auth
 
 const (
-	ErrUserExist = "user exist"
+	ErrUserExist    = "User already exist"
+	ErrDontFindAcc  = "Account not found"
+	ErrDontFindPass = "Wrong password"
 )
