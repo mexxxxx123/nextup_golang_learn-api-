@@ -11,10 +11,31 @@ import (
 	"net/http"
 )
 
+//		ticker := time.NewTicker(200 * time.Millisecond)
+//		for {
+//			select {
+//			case <-ticker.C:
+//				fmt.Println("tick!")
+//			case <-ctx.Done():
+//				fmt.Println("Done")
+//				return
+//			}
+//		}
+//	}
+//
+//	func main() {
+//		ctx, cancel := context.WithCancel(context.Background())
+//		go tickOperation(ctx)
+//		time.Sleep(2 * time.Second)
+//		cancel()
+//		time.Sleep(2 * time.Second)
+//
+// }
 func main() {
 	conf := configs.LoadConfig()
 	db := db.NewDb(conf)
 	router := http.NewServeMux()
+
 	//REPOSITORIES
 	linkRepo := link.NewLinkRepository(db)
 	userRepo := user.NewUserRepository(db)
@@ -29,6 +50,7 @@ func main() {
 	})
 	link.NewLinkHandler(router, link.LinkHandlerDeps{
 		LinkRepository: linkRepo,
+		Conf:           conf,
 	})
 
 	// MIDDLEWARES
@@ -37,10 +59,10 @@ func main() {
 		middleware.Logging,
 	)
 	server := http.Server{
-		Addr:    ":8083",
+		Addr:    ":8082",
 		Handler: stack(router),
 	}
-	fmt.Println("леригоу ищу по порту 8083")
+	fmt.Println("леригоу ищу по порту 8082")
 	err := server.ListenAndServe()
 	if err != nil {
 		fmt.Println(err)

@@ -40,9 +40,10 @@ func (handler AuthHandler) Login() http.HandlerFunc {
 			http.Error(w, err.Error(), http.StatusUnauthorized)
 			return
 		}
-		secret := handler.Config.Auth.Secret
-		j := jwt.NewJWT(secret)
-		token, err := j.Create(body.Email)
+		j := jwt.NewJWT(handler.Config.Auth.Secret)
+		token, err := j.Create(jwt.JWTData{
+			Email: email,
+		})
 		if err != nil {
 			fmt.Println(err)
 			http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -71,9 +72,10 @@ func (handler AuthHandler) Register() http.HandlerFunc {
 			http.Error(w, err.Error(), http.StatusUnauthorized)
 			return
 		}
-		secret := handler.Config.Auth.Secret
-		j := jwt.NewJWT(secret)
-		token, err := j.Create(body.Email)
+		j := jwt.NewJWT(handler.Config.Auth.Secret)
+		token, err := j.Create(jwt.JWTData{
+			Email: email,
+		})
 		if err != nil {
 			fmt.Println(err)
 			http.Error(w, err.Error(), http.StatusInternalServerError)
