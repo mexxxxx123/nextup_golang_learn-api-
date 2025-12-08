@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"go/advanced01/configs"
 	"go/advanced01/middleware"
+	"go/advanced01/pkg/event"
 	"go/advanced01/pkg/req"
 	"go/advanced01/pkg/res"
 	"net/http"
@@ -14,16 +15,23 @@ import (
 
 type LinkHandlerDeps struct {
 	LinkRepository *LinkRepository
-	Conf           *configs.Config
+	EventBus       *event.EventBus
+
+	// StatRepository di.IStatsRepository
+	Conf *configs.Config
 }
 
 type LinkHandler struct {
 	LinkRepository *LinkRepository
+	EventBus       *event.EventBus
+	// StatRepository di.IStatsRepository
 }
 
 func NewLinkHandler(router *http.ServeMux, deps LinkHandlerDeps) {
 	handler := &LinkHandler{
 		LinkRepository: deps.LinkRepository,
+		// StatRepository: deps.StatRepository,
+		EventBus: deps.EventBus,
 	}
 	router.HandleFunc("POST /link", handler.Create())
 	router.Handle("PATCH /link/{id}", middleware.IsAuthed(handler.Update(), deps.Conf))
@@ -120,6 +128,10 @@ func (handler LinkHandler) GoTo() http.HandlerFunc {
 			http.Error(w, err.Error(), http.StatusNotFound)
 			return
 		}
+		handler.EventBus.Publish(event.Event{
+			Type: event.EventLinkVisited,
+			Data: link.ID,
+		})
 		http.Redirect(w, r, link.Url, http.StatusTemporaryRedirect)
 
 	}

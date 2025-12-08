@@ -5,43 +5,31 @@ import (
 	"go/advanced01/configs"
 	"go/advanced01/internal/auth"
 	"go/advanced01/internal/link"
+	"go/advanced01/internal/stat"
 	"go/advanced01/internal/user"
 	"go/advanced01/middleware"
 	"go/advanced01/pkg/db"
+	"go/advanced01/pkg/event"
 	"net/http"
 )
 
-//		ticker := time.NewTicker(200 * time.Millisecond)
-//		for {
-//			select {
-//			case <-ticker.C:
-//				fmt.Println("tick!")
-//			case <-ctx.Done():
-//				fmt.Println("Done")
-//				return
-//			}
-//		}
-//	}
-//
-//	func main() {
-//		ctx, cancel := context.WithCancel(context.Background())
-//		go tickOperation(ctx)
-//		time.Sleep(2 * time.Second)
-//		cancel()
-//		time.Sleep(2 * time.Second)
-//
-// }
 func main() {
 	conf := configs.LoadConfig()
 	db := db.NewDb(conf)
 	router := http.NewServeMux()
+	eventbus := event.NewEventBus()
 
 	//REPOSITORIES
 	linkRepo := link.NewLinkRepository(db)
 	userRepo := user.NewUserRepository(db)
+	statRepo := stat.NewStatRepository(db)
 
 	// SERVICES
 	authService := auth.NewAuthService(userRepo)
+	statService := stat.NewStatService(&stat.StatServiceDeps{
+		Eventbus:       eventbus,
+		StatRepository: statRepo,
+	})
 
 	// HANDLER
 	auth.NewAuthHandler(router, auth.AuthHandlerDeps{
@@ -50,8 +38,11 @@ func main() {
 	})
 	link.NewLinkHandler(router, link.LinkHandlerDeps{
 		LinkRepository: linkRepo,
+		EventBus:       eventbus,
 		Conf:           conf,
 	})
+
+	go statService.AddClick()
 
 	// MIDDLEWARES
 	stack := middleware.Chain(
