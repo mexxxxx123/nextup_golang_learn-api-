@@ -13,7 +13,7 @@ import (
 	"net/http"
 )
 
-func main() {
+func App() http.Handler {
 	conf := configs.LoadConfig()
 	db := db.NewDb(conf)
 	router := http.NewServeMux()
@@ -41,7 +41,10 @@ func main() {
 		EventBus:       eventbus,
 		Conf:           conf,
 	})
-
+	stat.NewStatHandler(router, stat.StatHandlerDeps{
+		StatRepository: statRepo,
+		Config:         conf,
+	})
 	go statService.AddClick()
 
 	// MIDDLEWARES
@@ -49,11 +52,16 @@ func main() {
 		middleware.CORS,
 		middleware.Logging,
 	)
+	return stack(router)
+}
+
+func main() {
+	app := App()
 	server := http.Server{
-		Addr:    ":8082",
-		Handler: stack(router),
+		Addr:    ":8083",
+		Handler: app,
 	}
-	fmt.Println("леригоу ищу по порту 8082")
+	fmt.Println("леригоу ищу по порту 8083")
 	err := server.ListenAndServe()
 	if err != nil {
 		fmt.Println(err)

@@ -53,9 +53,7 @@ func (handler AuthHandler) Login() http.HandlerFunc {
 			Token: token,
 		}, w, http.StatusOK)
 
-		if err == nil {
-			fmt.Println("Login succeful!")
-		}
+		fmt.Println("Login succeful!")
 		fmt.Println(email, err)
 
 	}
@@ -85,9 +83,7 @@ func (handler AuthHandler) Register() http.HandlerFunc {
 			Token: token,
 		}, w, http.StatusOK)
 
-		if err == nil {
-			fmt.Println("Login succeful!")
-		}
+		fmt.Println("Register succeful!")
 		fmt.Println(email, err)
 	}
 }

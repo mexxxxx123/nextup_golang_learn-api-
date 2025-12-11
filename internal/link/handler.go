@@ -33,9 +33,9 @@ func NewLinkHandler(router *http.ServeMux, deps LinkHandlerDeps) {
 		// StatRepository: deps.StatRepository,
 		EventBus: deps.EventBus,
 	}
-	router.HandleFunc("POST /link", handler.Create())
+	router.Handle("POST /link", middleware.IsAuthed(handler.Create(), deps.Conf))
 	router.Handle("PATCH /link/{id}", middleware.IsAuthed(handler.Update(), deps.Conf))
-	router.HandleFunc("DELETE /link/{id}", handler.Delete())
+	router.Handle("DELETE /link/{id}", middleware.IsAuthed(handler.Delete(), deps.Conf))
 	router.HandleFunc("GET /{hash}", handler.GoTo())
 	router.Handle("GET /link", middleware.IsAuthed(handler.GetAll(), deps.Conf))
 
@@ -154,7 +154,7 @@ func (handler LinkHandler) GetAll() http.HandlerFunc {
 		links := handler.LinkRepository.GetLinks(limit, offset)
 		count := handler.LinkRepository.Count()
 
-		res.Json(GetAllRequest{
+		res.Json(GetAllLinksResponse{
 			Links: links,
 			Count: count,
 		}, w, 200)
